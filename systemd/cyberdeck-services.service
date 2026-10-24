@@ -1,0 +1,16 @@
+[Unit]
+Description=raspi84 Services Control Server (port 8098)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+Environment=HOME=/home/user
+Environment=PYTHONUNBUFFERED=1
+WorkingDirectory=/home/user/reticulum-cyberdeck
+ExecStart=/home/user/meshchat-venv/bin/python /home/user/reticulum-cyberdeck/services_server.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

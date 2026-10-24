@@ -1,0 +1,15 @@
+[Unit]
+Description=raspi84 Reticulum rnsd (owns the RNode, shared instance)
+After=network.target rfkill-unblock.service
+
+[Service]
+Type=simple
+User=user
+SupplementaryGroups=dialout
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/user/meshchat-venv/bin/rnsd
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

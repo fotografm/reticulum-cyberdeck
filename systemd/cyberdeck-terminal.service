@@ -1,0 +1,15 @@
+[Unit]
+Description=raspi84 Terminal Server (port 8096)
+After=network.target
+
+[Service]
+Type=simple
+User=user
+WorkingDirectory=/home/user/reticulum-cyberdeck
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/user/meshchat-venv/bin/python /home/user/reticulum-cyberdeck/terminal_server.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
