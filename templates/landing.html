@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/static/raspi-style.css">
 <style>
 body { display:flex; flex-direction:column; align-items:center;
-       padding:24px 16px; gap:20px; min-height:100vh; }
+       padding:24px 16px; gap:20px; min-height:calc(100vh / var(--pz, 1)); }
 
 .page-title {
     font-size:11px; letter-spacing:6px; text-transform:uppercase;
@@ -306,5 +306,6 @@ setInterval(tickClock, 1000);
 setInterval(updateSysinfo, 15000);
 setInterval(updateStatus, 5000);
 </script>
+<script src="/static/textsize.js"></script>
 </body>
 </html>
