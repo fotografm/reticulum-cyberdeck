@@ -31,13 +31,16 @@ su - $U -c "$NN_ENV/bin/pip install -q nomadnet==1.4.4 lxmf==1.2.1 rns==1.5.7"
 
 install -d -o $U -g $U $MAP $MAP/static
 install -o $U -g $U -m 644 "$APP_DIR/rns-map/rns_map.py" $MAP/
-# index.html gets raspi84's text-size control inlined (rns-map has no static route)
+# index.html gets the hostname in green before RNS LIVE and raspi84's text-size
+# control inlined (rns-map has no static route)
 # (+ rnsmap-zoomfix.js: keeps the hover tooltip next to the mouse when zoomed)
 python3 - "$APP_DIR/rns-map/static/index.html" "$APP_DIR/static/textsize.js" $MAP/static/index.html "$APP_DIR/static/rnsmap-zoomfix.js" << 'EOT'
 import sys
 page, out = open(sys.argv[1]).read(), sys.argv[3]
 js = open(sys.argv[2]).read() + open(sys.argv[4]).read()
-assert page.count("</body>") == 1
+assert page.count("</body>") == 1 and page.count("<div>RNS LIVE<") == 1
+page = page.replace("<div>RNS LIVE<", '<div><span style="color:#66dd66;font-weight:bold;'
+                    'font-size:18px;letter-spacing:1px">raspi84</span> RNS LIVE<')  # hostname
 open(out, "w").write(page.replace("</body>", "<script>\n" + js + "</script>\n</body>"))
 EOT
 chown $U:$U $MAP/static/index.html

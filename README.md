@@ -106,6 +106,13 @@ Same control as ct168.
   to the mouse when zoomed.
 - MeshChat (:8000) and OpenWebRX+ (:8073) are not covered (not our code).
 
+### Hostname on every page
+
+Every page we serve starts with **raspi84** in 18 px bold bright green
+(`#66dd66`, CSS class `.host`), then the page name: landing (22 px),
+rnstatus, Services, config editors, Terminal. install-nomadnet.sh adds it
+before "RNS LIVE" on the LoRa map when it copies `index.html`.
+
 ## Time
 
 The Pi 4 has no battery-backed clock. Reticulum does not need correct time;
