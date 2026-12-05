@@ -11,6 +11,7 @@ Endpoints:
   GET  /config/<key>                — serves editor.html (key: rnsd, meshchat)
   GET  /api/services                — status of all services
   POST /api/service/<name>/<action> — start | stop | restart
+  POST /api/mode/<49|mesh>          — 49 MHz mode (Reticulum services off) / Mesh mode
   GET  /api/config/<key>            — config file text
   POST /api/config/<key>            — save config (JSON: text, restart)
   POST /api/timesync                — set clock from browser (JSON: epoch_ms)
@@ -53,6 +54,8 @@ SERVICES = [
     {'name': 'nomadnet',           'label': 'NomadNet page server',        'port': None, 'actions': ALL_ACTIONS},
     {'name': 'rns-map',            'label': 'RNS LoRa map',                'port': 8085, 'actions': ALL_ACTIONS},
     {'name': 'openwebrx',          'label': 'OpenWebRX+ (RTL-SDR)',        'port': 8073, 'actions': ALL_ACTIONS},
+    {'name': 'cyberdeck-49mon',    'label': '49 MHz FM watch (recorder)',  'port': None, 'actions': ALL_ACTIONS},
+    {'name': 'nginx',              'label': '49 MHz watch web page',       'port': 8049, 'actions': ALL_ACTIONS},
     {'name': 'cyberdeck-terminal', 'label': 'Terminal Server',             'port': 8096, 'actions': ALL_ACTIONS},
     {'name': 'cyberdeck-landing',  'label': 'Landing Page',                'port': 80,   'actions': ALL_ACTIONS},
     {'name': 'NetworkManager',     'label': 'NetworkManager (hotspot)',    'port': None, 'actions': ['restart']},
@@ -60,6 +63,16 @@ SERVICES = [
     {'name': 'rfkill-unblock',     'label': 'RF Kill Unblock',             'port': None, 'actions': []},
 ]
 SVC_BY_NAME = {s['name']: s for s in SERVICES}
+
+# Modes (49 MHz monitoring on battery): the four Reticulum services off, or
+# back on. Like the per-service buttons: stop = disable --now, start =
+# enable --now. rnsd last off / first on (MeshChat + NomadNet wait for it).
+MESH_SERVICES = ['meshchat', 'nomadnet', 'rns-map', 'rnsd']
+MODES = {
+    '49':   [['systemctl', 'disable', '--now'] + MESH_SERVICES,
+             ['systemctl', 'enable', '--now', 'openwebrx', 'cyberdeck-49mon', 'nginx']],
+    'mesh': [['systemctl', 'enable', '--now'] + MESH_SERVICES[::-1]],
+}
 
 # ── Config files editable from the browser ────────────────────────────────────
 
@@ -199,6 +212,21 @@ async def api_service_action(request):
         return json_resp({'ok': False, 'message': str(e)}, 500)
 
 
+async def api_mode(request):
+    mode = request.match_info['mode']
+    if mode not in MODES:
+        return json_resp({'ok': False, 'message': 'Unknown mode'}, 404)
+    loop = asyncio.get_event_loop()
+    for cmd in MODES[mode]:
+        r = await loop.run_in_executor(None, lambda c=cmd: subprocess.run(
+            c, capture_output=True, text=True, timeout=120))
+        if r.returncode != 0:
+            log.info('MODE %s failed: %s', mode, r.stderr.strip())
+            return json_resp({'ok': False, 'message': r.stderr.strip()})
+    log.info('MODE %s set', mode)
+    return json_resp({'ok': True, 'message': f'{mode} mode set'})
+
+
 async def api_config_get(request):
     key = request.match_info['key']
     cfg = CONFIGS.get(key)
@@ -297,6 +325,7 @@ def build_app():
     app.router.add_get('/config/{key}',                      handle_editor)
     app.router.add_get('/api/services',                      api_services)
     app.router.add_post('/api/service/{name}/{action}',      api_service_action)
+    app.router.add_post('/api/mode/{mode}',                  api_mode)
     app.router.add_get('/api/config/{key}',                  api_config_get)
     app.router.add_post('/api/config/{key}',                 api_config_save)
     app.router.add_post('/api/timesync',                     api_timesync)

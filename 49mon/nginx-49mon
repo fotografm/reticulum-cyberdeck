@@ -1,0 +1,15 @@
+# raspi84 49 MHz FM watch on :8049 (pages rebuilt by 4band-monitor.py)
+# Port 80 belongs to cyberdeck-landing, so this site never takes it.
+server {
+    listen 8049 default_server;
+    listen [::]:8049 default_server;
+    root /var/lib/4band-monitor/www;
+    index index.html;
+    location ~ ^/[a-z0-9]+\.html$ { add_header Cache-Control "no-store"; }
+    location = /status.json { add_header Cache-Control "no-store"; }
+    location = /detections.log { default_type text/plain; charset utf-8; add_header Cache-Control "no-store"; }
+    location /rec/ { autoindex on; }
+    location = /delete { limit_except POST { deny all; } proxy_pass http://127.0.0.1:8149; }
+    location = /mail { limit_except POST { deny all; } proxy_pass http://127.0.0.1:8149; }
+    location = /mail.json { add_header Cache-Control "no-store"; }
+}

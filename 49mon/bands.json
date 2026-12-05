@@ -1,0 +1,52 @@
+{
+  "host": "raspi84",
+  "web_url": "http://10.42.0.1:8049",
+  "page_title": "49 MHz FM Watch",
+  "page_sub": "49.780-50.005 MHz watched as one window (any frequency), heard by raspi84's own OpenWebRX+ (profile 49: 50.02 MHz, 1.0 MS/s); every transmission recorded, FM or carrier.",
+  "all_link": "back to the overview",
+  "mp3_artist": "raspi84 49mon",
+  "defaults": {
+    "thresh_db": 6,
+    "min_secs": 2,
+    "gap_secs": 5,
+    "max_event_secs": 300,
+    "chan_tol_hz": 2500,
+    "dc_notch_hz": 6000,
+    "recorders": 2,
+    "nfm_cut": 4000,
+    "fm_check": "log",
+    "fm_carrier_max": 0.45,
+    "fm_asym_max": 0.35,
+    "mail_per_hour": 24,
+    "samp_rate": 1000000,
+    "fft_size": 4096,
+    "storm_min": 4
+  },
+  "bands": [
+    {
+      "id": "uk49",
+      "short": "49 MHz FM",
+      "title": "49.780-50.005 MHz, whole window",
+      "vm": "raspi84",
+      "owrx": "http://127.0.0.1:8073",
+      "center_mhz": 50.02,
+      "fm_check_hz": 5000,
+      "mail": false,
+      "local_db": 4,
+      "local_hz": 50000,
+      "storm_window": 10,
+      "daily_mix": true,
+      "offband_warn": "NO DATA: OpenWebRX+ is on another profile. Select profile 49 (50.02 MHz) in OpenWebRX+ for this monitor to work.",
+      "ignore": [],
+      "windows": [
+        [
+          49.78,
+          50.005
+        ]
+      ],
+      "fm_check": "log",
+      "env_column": false,
+      "noise_check": "log"
+    }
+  ]
+}

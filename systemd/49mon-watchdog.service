@@ -1,0 +1,6 @@
+[Unit]
+Description=raspi84 49 MHz watch: recover a wedged RTL-SDR
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/49mon-watchdog

@@ -60,6 +60,16 @@ body { background:var(--bg);color:var(--text);font-family:monospace;font-size:13
 </div>
 
 <div class="section">
+    <div class="section-title">Modes</div>
+    <div class="section-note">49 MHz mode stops (and disables) rnsd, MeshChat, NomadNet and the LoRa map to save battery, and starts the 49 MHz watch. Mesh mode starts the four again; the 49 MHz watch keeps running. The Heltec RNode still draws USB power until it is unplugged.</div>
+    <div style="display:flex;gap:10px;padding:8px 0">
+        <button class="btn-stop" onclick="setMode('49')">&#128251; 49 MHz mode</button>
+        <button class="btn-start" onclick="setMode('mesh')">&#128225; Mesh mode</button>
+        <span id="mode-msg" style="color:var(--dim);font-size:11px;align-self:center"></span>
+    </div>
+</div>
+
+<div class="section">
     <div class="section-title">System Services</div>
     <div class="section-note">STOP also disables the service, so it stays off after a reboot until STARTed again. Stopping rnsd also stops MeshChat.</div>
     <div id="svc-list">
@@ -140,6 +150,19 @@ function svcAction(name, action) {
             setTimeout(loadServices, 800);
         })
         .catch(function(e){ alert('Request failed: ' + e); });
+}
+
+function setMode(mode) {
+    var msg = document.getElementById('mode-msg');
+    msg.textContent = 'switching…';
+    fetch(BASE + '/api/mode/' + mode, {method:'POST'})
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+            msg.textContent = d.ok ? d.message : '';
+            if (!d.ok) alert('Error: ' + d.message);
+            setTimeout(loadServices, 800);
+        })
+        .catch(function(e){ msg.textContent = ''; alert('Request failed: ' + e); });
 }
 
 var _svcsLoaded = false;

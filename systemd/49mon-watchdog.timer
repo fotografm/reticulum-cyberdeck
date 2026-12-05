@@ -1,0 +1,10 @@
+[Unit]
+Description=raspi84 49 MHz watch: RTL-SDR stall check every minute
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
