@@ -253,6 +253,14 @@ Separate script, run after the base install:
   3 A+ supply. The Power badge shows under-voltage (`vcgencmd get_throttled`).
 - Never image the SD card over Wi-Fi (hung raspi20); back up settings only.
 
+## Site addresses
+
+No real IP addresses are kept in this repository: the examples use the
+documentation ranges 192.0.2.x / 198.51.100.x / 203.0.113.x. Give your own
+addresses on the command line, or copy `site.env.example` to `site.env` next
+to the scripts and fill it in once. `site.env` is listed in `.gitignore`, so it
+never ends up in git.
+
 ## License
 
 MIT
